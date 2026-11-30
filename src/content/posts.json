@@ -1,5 +1,108 @@
 [
   {
+    "slug": "how-many-hours-egocentric-data-robot-model",
+    "tag": "Research",
+    "date": "Nov 2026",
+    "isoDate": "2026-11-30",
+    "title": "How many hours of egocentric data does a robot model need?",
+    "excerpt": "How many hours of egocentric video a robot model needs: what 2026 scaling studies show about tenfold gains, variety, usable hours and robot data.",
+    "metaDescription": "How many hours of egocentric video a robot model needs: what 2026 scaling studies show about tenfold gains, variety, usable hours and robot data.",
+    "keywords": [
+      "how many hours of egocentric data",
+      "egocentric data scaling law",
+      "scaling human video for robot learning",
+      "egocentric pretraining hours",
+      "robot foundation model training data",
+      "usable hours vs raw hours",
+      "data diversity robot learning",
+      "robot demonstrations per task",
+      "physical AI training data",
+      "How many hours of egocentric data does a robot model need?",
+      "How much does robot performance improve with more hours of human video?",
+      "Is there a minimum number of hours before human video helps?",
+      "Does more human video reduce the robot data you need?",
+      "Does data variety matter more than raw hours?",
+      "How many raw hours does it take to get one usable hour?"
+    ],
+    "body": [
+      "There is no single number, but 2026 studies give the curve a clear shape. Robot success rises by a steady step each time egocentric hours grow tenfold, from a few hundred hours to a million. In one November study, each tenfold step added about 16 points of success on new scenes. Variety, clean labels and a little robot data set each hour's value.",
+      "## What does a scaling law for egocentric data measure?",
+      "A scaling law here is a fitted curve linking hours of training data to a model's results. For egocentric data, the usual setup holds everything else fixed: the model, the training budget and the robot data used afterward. Only the hours of first-person human video change, often in nested slices so that each larger slice contains the smaller one.",
+      "Most 2026 curves are log-linear. Results climb by roughly the same amount every time hours multiply by ten. That shape is useful for planning, because it tells a team what the next order of magnitude is likely to buy. It also explains why going from 1,000 to 2,000 hours often looks like nothing happened (those two points sit close together on a log scale).",
+      "## How much does robot performance improve with more hours?",
+      "The clearest November evidence comes from an open study that pretrained the same model on 100 to 50,000 hours of curated egocentric video, then trained every version on the same robot demonstrations. On a 50-task simulation benchmark, success on scenes with new backgrounds rose from 49.1% to 73.2%. On fully randomized scenes it rose from 21.5% to 42.9%. Success on familiar scenes barely moved, staying between 87.4% and 89.0%.",
+      "That pattern repeats across the field. Extra hours mostly buy generalization, meaning the robot copes better with rooms, lighting and clutter it never saw during robot training. In the same study's real-robot test, changing the tablecloth and lighting left a model without human pretraining at 2.5% average success across four tasks. The 50,000-hour model held 67.5%.",
+      "Other curves point the same way:",
+      "- Whole-body humanoids: a November 19 study grew whole-body human pretraining from 5,000 to 50,000 hours with about 150 hours of teleoperation held fixed. Mean success on three household tasks rose from 56.7% to 90.0%, though each task had only ten trials.",
+      "- Million-hour scale: an August company report (not a peer-reviewed paper) trained on nested slices of 1,000 to 1,000,000 hours. After identical robot training on 14 tasks, its mean normalized score went from 20% to 28%, then 45% and 53%, with no sign of leveling off.",
+      "## Is there a minimum number of hours before human video helps?",
+      "Yes, and it sits lower than many teams expect. In the open November study, human video pretraining was compared against robot data pretraining at the same hours. At 100 hours the robot data kept a small edge on new scenes. From 500 hours the human video pulled ahead, and 1,000 hours of it beat 5,000 hours of robot data on both new and randomized scenes.",
+      "Some gains need far more volume. The million-hour report saw a clear shift in its human-only model's predictions on unseen robot data, across a 39-task zero-shot evaluation, between 10,000 and 100,000 hours. It also found that several tasks only became solvable once pretraining passed a certain size. On a key-turning task, no model trained on 100,000 hours or fewer turned the key. A team that stops at a few thousand hours may see steady progress and still miss skills that appear later.",
+      "## Do more hours of human video reduce the robot data you need?",
+      "They do, and this is often the strongest budget argument. In the open November study, a model with no human pretraining was trained on 50 robot demonstrations per task. A model pretrained on 5,000 hours of human video beat it on new scenes with only 5 demonstrations per task.",
+      "At a fixed budget of 10 robot demonstrations per task, success on familiar scenes went from 34.5% with no human video to 44.2% after 500 hours and 50.1% after 5,000 hours. The million-hour report used at most 10 hours of robot data per task. One bottle-cap task had about 10 minutes of robot data and still climbed from 10% to 50% as pretraining grew.",
+      "Human demonstrations can also stand in for much of the task-specific data. A November 24 humanoid study recorded 100 human demonstrations for each of 1,284 tasks, about 1,000 hours in total. On four real tasks it came within about 1.3 points of a teleoperation-trained model, and its data was about four times more efficient to collect.",
+      "Robot data remains part of every published recipe. What changes with scale is how much of it each new task requires.",
+      "## Does variety matter more than raw hours?",
+      "At equal hours, broader coverage of tasks and scenes produces a steeper curve. The open November study built two sets of corpora from 100 to 5,000 hours. In one, tasks and scenes grew along with the hours. In the other, even the 100-hour slice spread across 2,288 tasks and 2,953 scenes, so added hours only meant more clips of the same work. The set that widened coverage as it grew climbed faster in all three tests.",
+      "A separate November 23 study, which held the robot data fixed while varying the human data, reached the same conclusion. It named data diversity, complete task episodes and detailed text descriptions as the main drivers of transfer. The practical reading is that hours from many workplaces tend to be worth more than the same hours from one.",
+      "Open releases are starting to report coverage this way. A workplace video dataset that reached 20,113 hours on November 23 lists 21,259 contributors and 56 task types alongside its hour count.",
+      "## How many raw hours does it take to get one usable hour?",
+      "More than most quotes assume. The open November corpus started from about 104,000 hours across five public sources and kept 50,000 after checks for hand visibility, steady motion and active manipulation, about 48% (that share is calculated from the published totals). The November 23 study curated its human pool from about 18,000 hours of raw video, and roughly 1,850 hours survived its filters, close to one in ten (also calculated from the published figures).",
+      "Newer releases report this distinction openly. A 10,000-hour dataset published November 20 from paid work shifts in 11 countries states that its figures count curated hours and exclude raw recording time. Each kept hour had to show active two-handed work on an identifiable task and pass calibration and tracking checks.",
+      "The motion signal attached to the video matters as much as the footage. In the open study, a 1,000-hour model that learned human hand motion alongside the video scored 34.8% on new scenes. A video-only model trained on the same footage scored 13.0%.",
+      "## What does adding more hours not fix?",
+      "Scale tends to improve how the arm moves well before it improves how the fingers move. The November 23 study found that growing human data from 1% to 100% cut wrist position error by about 20% on one robot. Errors in wrist rotation and fingertip position showed no consistent decline. The authors point to the gap between human and robot hands and to errors in estimating hand motion from video.",
+      "Camera setup can also erase gains. In the open study, adding wrist cameras only at the robot training stage cut success on new scenes from 46.1% to about 33% or 34%. Most egocentric video comes from a single head camera, which left the new wrist views without matching human footage. Precise contact, finger work and the target robot's own camera layout still call for matched data or a deliberate middle training stage.",
+      "Most headline curves are also measured in simulation or on a handful of real tasks. They show the direction clearly, and they do not yet predict an exact score for a specific robot on a specific job.",
+      "## How should buyers size an egocentric data order?",
+      "Plan in orders of magnitude, then confirm the slope on a small slice. Please agree on these six points before collection starts, so most re-collection stays off the schedule.",
+      "1. Target step: whether the next goal is 1,000, 10,000 or 100,000 usable hours, since each tenfold step buys a roughly predictable gain.",
+      "2. Usable hours: the expected share of raw hours that will pass checks for hands in view, steady motion and active work.",
+      "3. Coverage: counts of tasks, scenes and collectors per 100 hours, since wider coverage steepens the curve.",
+      "4. Motion labels: whether every clip carries hand and head motion, because video alone transfers far less.",
+      "5. Robot data plan: how many target-robot demonstrations per task the team expects to need, and how that number should fall as human hours grow.",
+      "6. Slope test: a planned comparison of two pretraining sizes, such as 500 and 5,000 hours, on held-out scenes before the full order.",
+      "## Key terms",
+      "- Egocentric data: first-person video, usually from a head-mounted camera, of a person doing a task with their hands.",
+      "- Scaling law: a fitted curve that predicts model results from the amount of training data.",
+      "- Log-linear: a curve where results rise by about the same amount each time data grows tenfold.",
+      "- Generalization: how well a robot performs in scenes, objects or lighting it did not see during robot training.",
+      "- Usable hours: hours that remain after filtering out footage with missing hands, unstable motion or idle time.",
+      "- Post-training: the final training stage on demonstrations from the target robot.",
+      "Data volume is easier to plan once you know which part of the curve you are on. If you are sizing an egocentric data order and would like to compare notes, please write to us at data@zirconoid.com. Thanks for reading.",
+      "Sources: Ma, Li, Tu, Liang et al. (PKU, NUS, MIT, UCSB, NVIDIA), \"Open-HumanWAM: An Open Recipe for Scaling Human and Robot Experience for Embodied Foundation Models,\" arXiv 2611.06817 (v1 Nov 4, 2026, first titled Open-HumanScale). https://arxiv.org/abs/2611.06817",
+      "Sources: Dyna Robotics, \"Dyna-2: A 1-Million-Hour Scaling Law for World-Action Models,\" technical report page (August 2026). https://www.dyna.co/dyna-2",
+      "Sources: \"Awaken-HI: Scaling Humanoid Intelligence with Whole-Body Human Experience,\" arXiv 2611.26420 (Nov 19, 2026). https://arxiv.org/abs/2611.26420",
+      "Sources: Yuan, Guo, Liu et al. (Tsinghua, Shanghai Qi Zhi, SJTU, HKUST-GZ), \"EgoStudy: How Does Scaling Egocentric Data Affect VLA and WAM Pretraining?,\" arXiv 2611.30490 (Nov 23, 2026). https://arxiv.org/abs/2611.30490",
+      "Sources: \"RoboCap-10k: A Metrically Accurate Egocentric Dataset for Robot Learning,\" arXiv 2611.26916 (Nov 20, 2026). https://arxiv.org/abs/2611.26916",
+      "Sources: HubLabs, \"HubEgo-100K\" dataset card, Hugging Face (release 2, Nov 23, 2026). https://huggingface.co/datasets/HubLabs/HubEgo-100K",
+      "Sources: \"EgoLoAF: Learning Humanoid Loco-Manipulation from Egocentric Demonstrations with Hand-Object Affordances,\" arXiv 2611.32260 (Nov 24, 2026). https://arxiv.org/abs/2611.32260"
+    ],
+    "faq": [
+      {
+        "q": "How many hours of egocentric data does a robot model need?",
+        "a": "It depends on the goal, but published 2026 curves show gains from a few hundred hours up to one million hours, with each tenfold step adding a similar amount of success."
+      },
+      {
+        "q": "Is 1,000 hours of egocentric video enough to help?",
+        "a": "Often, yes. In one November 2026 study, 1,000 hours of curated human video beat 5,000 hours of robot data as pretraining on new and randomized scenes."
+      },
+      {
+        "q": "Do gains from more egocentric data level off?",
+        "a": "Not in the published ranges so far. A company report trained up to one million hours and still saw robot task scores rise at the largest size."
+      },
+      {
+        "q": "Can more human video replace robot demonstrations?",
+        "a": "It reduces them. In one study, a model pretrained on 5,000 hours needed 5 robot demonstrations per task to beat a model with no human video and 50 demonstrations."
+      },
+      {
+        "q": "Why do raw and usable hours differ so much?",
+        "a": "Filters remove footage with hands out of view, shaky motion or no active work. In two November 2026 studies, roughly half and roughly one in ten raw hours survived."
+      }
+    ]
+  },
+  {
     "slug": "egocentric-video-vs-teleoperation-vs-umi",
     "tag": "Research",
     "date": "Nov 2026",
