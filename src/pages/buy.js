@@ -5,11 +5,6 @@ const PATH = '/buy/';
 const TITLE = 'Commercial data — Zirconoid';
 const DESCRIPTION = 'Purchase a Train or Commercial license for Zirconoid operator-captured datasets. Stripe checkout opens once configured.';
 
-/**
- * Obscured commercial purchase page. Reachable by URL only — never linked from
- * nav, footer, or the homepage. Kept out of the sitemap and llms files.
- * Legal pages /data-license/ and /terms-of-sale/ are linked from here only.
- */
 export function render() {
   const v = file => `${file}?v=${ASSET_V[file]}`;
   const body = `
@@ -97,7 +92,6 @@ export function render() {
     title: TITLE,
     description: DESCRIPTION,
     body,
-    // Do not set current — keeps buy out of nav/footer aria-current and visual chrome.
     jsonLd,
     robots: 'noindex,nofollow',
     extraScripts: `\n<script src="../${v('assets/js/buy-config.js')}" defer></script>\n<script src="../${v('assets/js/buy.js')}" defer></script>`,
