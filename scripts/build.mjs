@@ -26,7 +26,7 @@ function write(path, html) {
 }
 
 /** Every indexable page, with the date its content last changed. */
-function pageList() {
+export function pageList() {
   const newestPost = POSTS.map(p => p.updatedIso).sort().pop();
   return [
     { path: '/', lastmod: SITE.updated, priority: '1.0', changefreq: 'monthly' },
