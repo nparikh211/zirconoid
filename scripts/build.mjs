@@ -1,6 +1,5 @@
 // Build the static site into dist/.
-import { cpSync, mkdirSync, rmSync, writeFileSync, existsSync, readdirSync, readFileSync, unlinkSync } from 'node:fs';
-import { Buffer } from 'node:buffer';
+import { cpSync, mkdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE, plain } from '../src/site.js';
@@ -146,42 +145,10 @@ function llmsFullTxt() {
 }
 
 
-/** Decode *.b64 text sidecars (and numbered .b64.NN chunks) into binary files in dist/. */
-function decodeB64Sidecars(dir) {
-  const entries = readdirSync(dir, { withFileTypes: true });
-  for (const name of entries) {
-    const p = join(dir, name.name);
-    if (name.isDirectory()) decodeB64Sidecars(p);
-  }
-  // Merge split chunks: foo.mp4.b64.00 + foo.mp4.b64.01 → foo.mp4.b64
-  const files = readdirSync(dir);
-  const chunkRe = /^(.*\.b64)\.(\d{2})$/;
-  const groups = new Map();
-  for (const f of files) {
-    const m = chunkRe.exec(f);
-    if (!m) continue;
-    if (!groups.has(m[1])) groups.set(m[1], []);
-    groups.get(m[1]).push([m[2], f]);
-  }
-  for (const [base, parts] of groups) {
-    parts.sort((a, b) => a[0].localeCompare(b[0]));
-    const merged = parts.map(([, f]) => readFileSync(join(dir, f), 'utf8')).join('');
-    writeFileSync(join(dir, base), merged);
-    for (const [, f] of parts) unlinkSync(join(dir, f));
-  }
-  for (const f of readdirSync(dir)) {
-    if (!f.endsWith('.b64')) continue;
-    const p = join(dir, f);
-    writeFileSync(p.slice(0, -4), Buffer.from(readFileSync(p, 'utf8'), 'base64'));
-    unlinkSync(p);
-  }
-}
-
 export function build() {
   rmSync(DIST, { recursive: true, force: true });
   mkdirSync(DIST, { recursive: true });
   cpSync(join(ROOT, 'public'), DIST, { recursive: true });
-  decodeB64Sidecars(DIST);
 
   write('/', renderHome());
   write('/samples/', renderSamples());
