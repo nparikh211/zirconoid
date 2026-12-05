@@ -1,5 +1,56 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { SITE, ORGANIZATION, ORG_ID, SITE_ID, WEBSITE, breadcrumbs } from '../site.js';
 import { layout } from '../layout.js';
+import { mdToHtml } from '../md.js';
+
+const DOCS_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../docs');
+
+export function renderMarkdownLegalPage({ path, docFile, fallbackTitle, description, meta = `${SITE.legalName} · Effective [DATE], Version 1.0` }) {
+  const raw = readFileSync(join(DOCS_DIR, docFile), 'utf8');
+  const { title, html } = mdToHtml(raw);
+  const pageTitle = title || fallbackTitle;
+
+  const body = `
+<main class="page">
+  <div class="page__inner">
+    <p class="eyebrow">Legal</p>
+    <h1 class="page__title">${pageTitle}</h1>
+    <p class="page__meta">${meta}</p>
+    <div class="legal legal--md">
+${html}
+    </div>
+  </div>
+</main>`;
+
+  const jsonLd = [
+    ORGANIZATION,
+    WEBSITE,
+    {
+      '@type': 'WebPage',
+      '@id': `${SITE.origin}${path}#webpage`,
+      url: SITE.origin + path,
+      name: pageTitle,
+      description,
+      inLanguage: 'en',
+      isPartOf: { '@id': SITE_ID },
+      about: { '@id': ORG_ID },
+      publisher: { '@id': ORG_ID },
+      dateModified: SITE.updated,
+    },
+    breadcrumbs([{ name: 'Home', path: '/' }, { name: pageTitle, path }]),
+  ];
+
+  return layout({
+    path,
+    title: `${pageTitle} — Zirconoid`,
+    description,
+    body,
+    jsonLd,
+    robots: 'noindex,nofollow',
+  });
+}
 
 export const EFFECTIVE = 'Effective September 17, 2026';
 

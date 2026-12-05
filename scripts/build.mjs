@@ -3,10 +3,10 @@ import { cpSync, mkdirSync, rmSync, writeFileSync, existsSync, readdirSync, read
 import { Buffer } from 'node:buffer';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE, plain } from '../src/site.js';
+import { SITE, esc, plain } from '../src/site.js';
 import { render as renderHome, HEADLINE, BELIEF, DATASETS, FAQ } from '../src/pages/home.js';
 import { POSTS, renderIndex, renderPost, renderBlocks, renderFaq, stripMarker } from '../src/pages/blog.js';
-import { PRIVACY, TERMS, EFFECTIVE_ISO, renderPrivacy, renderTerms } from '../src/pages/legal.js';
+import { PRIVACY, TERMS, EFFECTIVE, EFFECTIVE_ISO, renderPrivacy, renderTerms } from '../src/pages/legal.js';
 import { render as renderNotFound } from '../src/pages/notfound.js';
 import { render as renderSamples, CATALOG } from '../src/pages/samples.js';
 import { render as renderBuy } from '../src/pages/buy.js';
@@ -16,7 +16,8 @@ import { robotsTxt } from './robots.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
-const xml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export const OBSCURED_PATHS = ['/buy/', '/data-license/', '/terms-of-sale/'];
 
 function write(path, html) {
   const file = path.endsWith('/') ? join(DIST, path, 'index.html') : join(DIST, path);
@@ -50,12 +51,12 @@ function sitemap(pages) {
 
 function feed() {
   const items = POSTS.map(p => `  <item>
-    <title>${xml(p.title)}</title>
+    <title>${esc(p.title)}</title>
     <link>${SITE.origin}/blog/${p.slug}/</link>
     <guid isPermaLink="true">${SITE.origin}/blog/${p.slug}/</guid>
     <pubDate>${new Date(p.isoDate + 'T12:00:00Z').toUTCString()}</pubDate>
-    <category>${xml(p.tag)}</category>
-    <description>${xml(p.excerpt)}</description>
+    <category>${esc(p.tag)}</category>
+    <description>${esc(p.excerpt)}</description>
     <content:encoded><![CDATA[${renderBlocks(p.body, '')}${p.faq ? '\n' + renderFaq(p.faq, '') : ''}]]></content:encoded>
   </item>`).join('\n');
   const newest = POSTS.map(p => p.isoDate).sort().pop();
@@ -107,7 +108,7 @@ ${DATASETS.map(d => `- **${d.title}**: ${d.desc} Task: ${d.task}. Environment: $
 
 /** llms-full.txt: the whole site as plain text, so a model needs one fetch. */
 function llmsFullTxt() {
-  const legal = ({ title, intro, sections }) => `# ${title}\n\n${SITE.legalName} · Effective September 15, 2026\n\n${plain(intro)}\n\n${sections.map(([h, ...ps]) => `## ${h}\n\n${ps.map(plain).join('\n\n')}`).join('\n\n')}`;
+  const legal = ({ title, intro, sections }) => `# ${title}\n\n${SITE.legalName} · ${EFFECTIVE}\n\n${plain(intro)}\n\n${sections.map(([h, ...ps]) => `## ${h}\n\n${ps.map(plain).join('\n\n')}`).join('\n\n')}`;
   return [
     `# ${SITE.name} — full site text`,
     `Source: ${SITE.origin}/ · Last updated ${SITE.updated}`,
@@ -189,9 +190,9 @@ export function build() {
   for (const p of POSTS) write(`/blog/${p.slug}/`, renderPost(p));
   write('/privacy/', renderPrivacy());
   write('/terms/', renderTerms());
-  write('/buy/', renderBuy()); // URL-only; omitted from sitemap / llms
-  write('/data-license/', renderDataLicense()); // URL-only; linked from /buy only
-  write('/terms-of-sale/', renderTermsOfSale()); // URL-only; linked from /buy only
+  write('/buy/', renderBuy());
+  write('/data-license/', renderDataLicense());
+  write('/terms-of-sale/', renderTermsOfSale());
   write('/404.html', renderNotFound());
 
   const pages = pageList();
