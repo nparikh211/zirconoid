@@ -39,7 +39,6 @@ public/            copied verbatim into dist/
   assets/img/      mark.svg and PNG marks, favicon, Open Graph image
   assets/vendor/   three.js 0.160 (MIT), paper-shaders 0.0.80 (Apache-2.0)
   assets/img/labs/ frontier lab marks, cream silhouettes
-  assets/img/work/ capture stills for the dataset cards
   CNAME            custom domain for GitHub Pages
 media/             full-size photo originals, not published
 src/               page templates, content and the schema.org nodes
@@ -88,14 +87,12 @@ The site is built to be read by search engines and by AI answer engines, and to 
 
 ## Editing content
 
-- Home copy and the three dataset cards: `src/pages/home.js` (`HEADLINE`, `BELIEF`, `DATASETS`). The hero headline is one exported string, used by the page and by `llms-full.txt`, so the plain text a model reads cannot drift from what a reader sees.
-- Dataset card stills: give a dataset `image: 'name'` and drop `public/assets/img/work/name.jpg` in place; it replaces the "Coming soon" block. Add `imageAlt` to describe the shot, or it falls back to the card title. Crop about 2:1; the block is 160px tall and covers. Stills are held back to 40% grey on the page and come to full colour when the card is hovered. Full-size originals live in `media/`, which is outside `public/` so they are never published.
+- Home copy and featured sample datasets: `src/pages/home.js` (`HEADLINE`, `BELIEF`, `DATASETS`) and `public/assets/video/samples/CATALOG.json`. The hero headline is one exported string, used by the page and by `llms-full.txt`, so the plain text a model reads cannot drift from what a reader sees.
 - Blog posts: add an object to `src/content/posts.json`. Each needs `slug`, `tag`, `date`, `isoDate`, `title`, `excerpt`, `body` (array of paragraphs). The reading time is counted from the text at 200 words a minute, so it can never drift. Add `updatedIso` when you change the wording of a post that is already up: it feeds `dateModified` and the sitemap, while `isoDate` stays the day it was published. The build writes `/blog/<slug>/index.html` and adds it to the sitemap.
 - Every post has to say that Zirconoid partners with the sites as well as recruiting the operators: workshops, factories, plants, bottling lines, chip fabs, mills, logistics hubs and the rest. Without it the posts read as an individual-recruiting business. A test enforces it.
 - FAQ: `FAQ` in `src/pages/home.js`. Keep answers factual; they are what AI assistants will quote.
 - Legal text: `src/pages/legal.js`. Change `EFFECTIVE` and `EFFECTIVE_ISO` when you change the text.
 - Commercial buy page (`/buy/`, URL-only): `src/pages/buy.js`, Stripe placeholders in `public/assets/js/buy-config.js`, client stub in `public/assets/js/buy.js`. Full license/terms live in `docs/DATA_LICENSE.md` and `docs/TERMS_OF_SALE.md`, rendered at `/data-license/` and `/terms-of-sale/` (also URL-only; linked from `/buy/` only).
-- Dataset card images: the cards use a striped placeholder box (`.card__media`). Swap in an `<img>` there when stills are ready.
 
 ## Deploying
 

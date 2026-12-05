@@ -3,7 +3,9 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = join(ROOT, 'dist');
+const PUBLIC = join(ROOT, 'public');
 const htmlFiles = [];
 (function walk(d) { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : p.endsWith('.html') && htmlFiles.push(p); } })(DIST);
 
@@ -37,6 +39,53 @@ for (const file of htmlFiles) {
 }
 
 for (const f of ['CNAME', 'sitemap.xml', 'robots.txt', 'feed.xml', 'llms.txt', 'llms-full.txt', '404.html', '.nojekyll']) if (!existsSync(join(DIST, f))) errors.push(`missing ${f}`);
+
+// Reject legacy .b64 sidecars, orphaned published assets, and hardcoded FormSubmit URLs in client JS.
+const walkFiles = dir => {
+  const out = [];
+  (function walk(d) {
+    for (const f of readdirSync(d)) {
+      const p = join(d, f);
+      statSync(p).isDirectory() ? walk(p) : out.push(p.slice(dir.length + 1));
+    }
+  })(dir);
+  return out;
+};
+
+for (const [label, dir] of [['public', PUBLIC], ['dist', DIST]]) {
+  for (const f of walkFiles(dir)) {
+    if (/\.b64(?:\.\d{2})?$/.test(f)) {
+      errors.push(`${label}/${f}: commit binary assets directly under public/ instead of .b64 sidecars`);
+    }
+  }
+}
+
+const distFiles = walkFiles(DIST);
+const referenceCorpus = distFiles
+  .filter(f => /\.(html|css|js|xml|txt|webmanifest)$/.test(f))
+  .map(f => readFileSync(join(DIST, f), 'utf8'))
+  .join('\n');
+const STANDALONE_ASSETS = new Set([
+  'assets/img/mark-black.png',
+  'assets/img/mark-white.png',
+  'assets/img/mark-cream-2x.png',
+  'assets/video/samples/CATALOG.json',
+  'assets/fonts/LICENSE.txt',
+]);
+for (const f of distFiles) {
+  if (!/^assets\/(css|js|img|video|fonts)\//.test(f) || STANDALONE_ASSETS.has(f)) continue;
+  const key = f.startsWith('assets/fonts/') ? f.replace(/^assets\//, '') : f;
+  if (!referenceCorpus.includes(key)) {
+    errors.push(`dist/${f}: orphaned published asset not referenced by any built page, stylesheet, script, or feed (remove from public/ or reference it)`);
+  }
+}
+
+for (const f of distFiles) {
+  if (!/^assets\/js\/[^/]+\.js$/.test(f)) continue;
+  if (/formsubmit\.co/i.test(readFileSync(join(DIST, f), 'utf8'))) {
+    errors.push(`dist/${f}: do not hardcode a FormSubmit URL in client JS; read form.getAttribute('action') rendered from SITE.email`);
+  }
+}
 
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log(`checked ${htmlFiles.length} pages: ok`);

@@ -9,7 +9,7 @@
   const thanks = sampleModal.querySelector('[data-sample-thanks]');
   const errEl = sampleModal.querySelector('[data-sample-error]');
   const submitBtn = sampleModal.querySelector('[data-sample-submit]');
-  const FORM_URL = 'https://formsubmit.co/ajax/data@zirconoid.com';
+  const formUrl = form ? form.getAttribute('action') : '';
   let lastFocus = null;
   let pending = false;
 
@@ -123,7 +123,7 @@
     };
 
     try {
-      const res = await fetch(FORM_URL, {
+      const res = await fetch(formUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
