@@ -1,5 +1,6 @@
 import { SITE, ORGANIZATION, ORG_ID, SITE_ID, WEBSITE, breadcrumbs } from '../site.js';
-import { layout, ASSET_V } from '../layout.js';
+import { layout } from '../layout.js';
+import { assetUrl } from '../assets.js';
 
 const PATH = '/buy/';
 const TITLE = 'Commercial data — Zirconoid';
@@ -11,7 +12,6 @@ const DESCRIPTION = 'Purchase a Train or Commercial license for Zirconoid operat
  * Legal pages /data-license/ and /terms-of-sale/ are linked from here only.
  */
 export function render() {
-  const v = file => `${file}?v=${ASSET_V[file]}`;
   const body = `
 <main class="page buy-page">
   <div class="page__inner">
@@ -100,6 +100,6 @@ export function render() {
     // Do not set current — keeps buy out of nav/footer aria-current and visual chrome.
     jsonLd,
     robots: 'noindex,nofollow',
-    extraScripts: `\n<script src="../${v('assets/js/buy-config.js')}" defer></script>\n<script src="../${v('assets/js/buy.js')}" defer></script>`,
+    extraScripts: `\n<script src="${assetUrl('assets/js/buy-config.js', '../')}" defer></script>\n<script src="${assetUrl('assets/js/buy.js', '../')}" defer></script>`,
   });
 }

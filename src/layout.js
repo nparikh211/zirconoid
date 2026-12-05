@@ -1,15 +1,10 @@
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { SITE, STAR } from './site.js';
+import { assetUrl } from './assets.js';
 
 // RB2B Forever Free visitor ID (company-level). Key from app.rb2b.com for zirconoid.com.
 const RB2B = `<script>!function(key){if(window.reb2b)return;window.reb2b={loaded:true};var s=document.createElement("script");s.async=true;s.src="https://ddwl4m2hdecbv.cloudfront.net/b/"+key+"/"+key+".js.gz";document.getElementsByTagName("script")[0].parentNode.insertBefore(s,document.getElementsByTagName("script")[0]);}("DNXY8HJ8VDO0");</script>`;
 
-// Short content hash per asset, appended as ?v=, so a CDN can never pair new HTML with a stale file.
-const hash = file => createHash('sha256').update(readFileSync(new URL(`../public/${file}`, import.meta.url))).digest('hex').slice(0, 10);
-export const ASSET_V = Object.fromEntries(
-  ['assets/css/fonts.css', 'assets/css/site.css', 'assets/css/sample-modal.css', 'assets/css/samples.css', 'assets/js/site.js', 'assets/js/sample-modal.js', 'assets/js/samples.js', 'assets/js/galaxy.js', 'assets/js/paper.js', 'assets/js/buy-config.js', 'assets/js/buy.js'].map(f => [f, hash(f)]));
-const v = file => `${file}?v=${ASSET_V[file]}`;
+const v = file => assetUrl(file);
 
 // Relative prefix from a page path back to the site root, so pages work at any base URL.
 export const relRoot = path => '../'.repeat(path.split('/').filter(Boolean).length) || './';
