@@ -8,24 +8,17 @@
   const titleEl = box.querySelector('[data-video-title]');
   let lastFocus = null;
 
-  const root = () => {
-    const a = document.querySelector('.nav__brand');
-    if (!a) return '../';
-    const href = a.getAttribute('href') || '../';
-    return href.endsWith('/') ? href : href + '/';
-  };
-
   const open = card => {
     lastFocus = document.activeElement;
-    const file = card.getAttribute('data-video');
+    const videoSrc = card.getAttribute('data-video-src') || '';
+    const posterSrc = card.getAttribute('data-poster-src') || '';
     const title = card.getAttribute('data-title') || '';
-    const poster = card.getAttribute('data-poster') || '';
     const orient = card.getAttribute('data-orientation') || 'portrait';
     titleEl.textContent = title;
     panel.dataset.orientation = orient;
     player.dataset.orientation = orient;
-    player.poster = poster ? `${root()}assets/img/samples/${poster}?v=15` : '';
-    player.src = `${root()}assets/video/samples/${file}?v=15`;
+    player.poster = posterSrc;
+    player.src = videoSrc;
     box.hidden = false;
     document.documentElement.classList.add('video-lightbox-open');
     panel.focus();
