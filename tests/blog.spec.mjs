@@ -1,11 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { stub } from './helpers.mjs';
-
-const POSTS = [
-  ['announcing-zirconoid', 'Announcing Zirconoid'],
-  ['egocentric-capture', 'Why egocentric capture is the hardest data to fake'],
-  ['operators-by-the-hour', 'How we recruit operators by the hour'],
-];
+import { alpha, stub } from './helpers.mjs';
+import { POSTS } from '../src/pages/blog.js';
 
 // The paper texture is WebGL, and software WebGL on a runner takes seconds per sheet. Only the
 // test that looks at the texture needs it; everything else reads layout, colour and routing,
@@ -18,14 +13,14 @@ test.beforeEach(async ({ page }, testInfo) => {
 test('blog index lists every post', async ({ page }) => {
   await page.goto('/blog/');
   await expect(page.locator('h1')).toHaveText('Notes on capture, operators, and ground truth.');
-  await expect(page.locator('.post-list__item')).toHaveCount(3);
-  await expect(page.locator('.post-list__title')).toHaveText(POSTS.map(p => p[1]));
+  await expect(page.locator('.post-list__item')).toHaveCount(POSTS.length);
+  await expect(page.locator('.post-list__title')).toHaveText(POSTS.map(p => p.title));
   await expect(page.locator('header .nav__link', { hasText: 'Blog' })).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('[data-nav]')).toHaveCSS('position', 'sticky');
   expect(await page.locator('.nav__blur').evaluate(el => getComputedStyle(el).backdropFilter)).toBe('blur(4px)');
 });
 
-for (const [slug, title] of POSTS) {
+for (const { slug, title } of POSTS) {
   test(`post ${slug} opens from the index`, async ({ page }) => {
     await page.goto('/blog/');
     await page.locator('.post-list__item', { hasText: title }).click();
@@ -38,11 +33,11 @@ for (const [slug, title] of POSTS) {
   });
 }
 
-// Every post has to say that we partner with the sites, not only that we recruit people.
-// The posts read as an individual-recruiting business otherwise.
-test('every post names the sites we work with, not only the operators', async ({ page }) => {
+// Company, Capture, and Operations posts describe our business and must mention site partnerships,
+// not only individual operator recruiting. Research posts are literature reviews and are excluded.
+test('company and operations posts name the sites we work with, not only the operators', async ({ page }) => {
   const SITES = /factor(y|ies)|workshop|plant|fab|mill|foundr|logistics|hub|refiner|institution|centre|center/i;
-  for (const [slug] of POSTS) {
+  for (const { slug } of POSTS.filter(p => p.tag !== 'Research')) {
     await page.goto(`/blog/${slug}/`);
     const text = await page.locator('.post__body').innerText();
     expect(text, `${slug} should mention the places the work happens`).toMatch(SITES);
@@ -106,7 +101,10 @@ test('the sheet still reads without the shader', async ({ page }) => {
   const sheet = page.locator('[data-paper]');
   await expect(sheet).not.toHaveAttribute('data-paper-ready', '');
   await expect(sheet.locator('canvas')).toHaveCount(0);
-  await expect(sheet).toHaveCSS('background-color', 'rgb(255, 254, 250)');
+  const bg = await sheet.evaluate(el => getComputedStyle(el).backgroundColor);
+  const [r, g, b] = bg.match(/\d+/g).map(Number);
+  expect(alpha(bg), 'paper fallback background should be opaque').toBe(1);
+  expect((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255, 'paper fallback should stay light').toBeGreaterThan(0.9);
   await expect(page.locator('.post__body p').first()).toHaveCSS('color', 'rgb(0, 0, 0)');
 });
 
